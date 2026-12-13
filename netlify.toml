@@ -1,0 +1,27 @@
+# The app's source is committed as tirupati-ai-phone.zip (the Netlify version of the app:
+# static HTML/CSS/JS plus one Netlify Function). The build unpacks it into dist/src,
+# installs its dependencies, and lays out the static site in dist/public.
+[build]
+  command = """
+    rm -rf dist && mkdir -p dist && unzip -q tirupati-ai-phone.zip -d dist/src && cd dist/src \
+    && npm install --no-audit --no-fund \
+    && mkdir -p netlify/functions ../public/static \
+    && cp api.mjs netlify/functions/ \
+    && cp index.html ../public/ && cp app.js style.css ../public/static/
+  """
+  publish = "dist/public"
+  functions = "dist/src/netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Security headers from the app's own Netlify configuration.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
